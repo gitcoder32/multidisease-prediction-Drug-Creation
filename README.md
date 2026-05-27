@@ -102,3 +102,13 @@ curl -X POST http://localhost:8000/predict/combined \
 - **Clinical Alerts**: Automated warnings based on WHO and clinical thresholds.
 - **Severity Classification**: Rule-based categorization (Normal, Mild, Moderate, Severe, Critical).
 - **Tailored Recommendations**: Data-driven medical advice for patient management.
+
+---
+
+## 🧬 Protein Structure Analysis
+
+Protein structures generated using Google AlphaFold for biological target research:
+
+![Protein Structure](images/protein_structure.png)
+
+This visualization demonstrates the 3D protein folding predictions used in disease research and drug discovery pipelines.
