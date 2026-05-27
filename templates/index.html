@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APP | Medical Intelligence Dashboard</title>
+  <meta name="description" content="AI-powered medical assessment tool for Diabetes and Liver disease risk prediction.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/static/css/main.css?v=2.1">
+  
+  <style>
+    /* Specific overrides and extra visuals */
+    .page-content { display: none; }
+    #page-diabetes { display: block; }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-normal { background: #dcfce7; color: #15803d; }
+    .status-elevated { background: #fef3c7; color: #b45309; }
+    .status-high { background: #fee2e2; color: #b91c1c; }
+    .status-low { background: #dbeafe; color: #1e40af; }
+    .status-mild { background: #fff7ed; color: #c2410c; }
+    .status-severe { background: #fef2f2; color: #991b1b; font-weight: 800; }
+    
+
+    
+    .health-bar-container {
+      height: 20px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+    .health-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 1s ease-in-out;
+    }
+    
+    .hero-gradient {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+    }
+    
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i data-lucide="activity"></i>
+      <span>APP</span>
+    </div>
+    
+    <nav class="nav-menu">
+      <li class="nav-item">
+        <a class="nav-link active" data-page="diabetes">
+          <i data-lucide="droplet"></i>
+          <span>Diabetes Predictor</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="liver">
+          <i data-lucide="heart-pulse"></i>
+          <span>Liver Predictor</span>
+        </a>
+      </li>
+
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="version-tag">MediSense Engine v2.5</div>
+      <div style="font-size: 10px; margin-top: 4px;">Powered by Ensemble Learning</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-wrapper">
+    <header>
+      <div class="header-title">
+        <h1 id="page-title">Diabetes Predictor</h1>
+        <p id="page-subtitle">Analyze patient metabolic biomarkers for diabetes risk.</p>
+      </div>
+      <div class="stats-bar">
+        <div class="status-badge">
+          <span class="dot"></span>
+          System Online
+        </div>
+      </div>
+    </header>
+
+
+
+    <!-- PAGE: DIABETES PREDICTOR -->
+    <div id="page-diabetes" class="page-content">
+      <div class="analysis-grid">
+        <!-- TOP LEFT: Biomarkers -->
+        <div class="card compact-form item-biomarkers" id="form-diabetes">
+          <div class="card-header">
+            <span class="card-title">Bio Markers</span>
+            <div class="card-icon" style="background: #eff6ff; color: #2563eb;"><i data-lucide="droplet"></i></div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Fasting Glucose (mg/dL)</label>
+            <div class="slider-container">
+              <input type="range" name="Glucose" id="d-glucose-slider" min="50" max="300" value="110">
+              <span class="slider-value" id="d-glucose-slider-val">110</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Blood Pressure (mmHg)</label>
+            <div class="slider-container">
+              <input type="range" name="BloodPressure" id="d-bp-slider" min="40" max="200" value="80">
+              <span class="slider-value" id="d-bp-slider-val">80</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">BMI</label>
+            <div class="slider-container">
+              <input type="range" name="BMI" id="d-bmi-slider" min="10" max="60" step="0.1" value="24.5">
+              <span class="slider-value" id="d-bmi-slider-val">24.5</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <div class="form-group">
+              <label class="form-label">Insulin</label>
+              <input type="number" name="Insulin" class="input-control" value="80">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input type="number" name="Age" class="input-control" value="35">
+            </div>
+          </div>
+
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <div class="form-group">
+              <label class="form-label">Pedigree</label>
+              <input type="number" name="DiabetesPedigreeFunction" class="input-control" value="0.47" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Skin (mm)</label>
+              <input type="number" name="SkinThickness" class="input-control" value="20">
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btn-predict-diabetes" onclick="App.runPrediction('diabetes')" style="margin-top: 0.5rem;">
+            <i data-lucide="zap"></i> Run Assessment
+          </button>
+        </div>
+
+        <!-- TOP RIGHT: Factors Showcase -->
+        <div class="card item-factors" id="factors-diabetes">
+          <div class="card-header">
+            <span class="card-title">Factor Analysis — What is High?</span>
+            <div class="card-icon" style="background: #fff7ed; color: #ea580c;"><i data-lucide="alert-triangle"></i></div>
+          </div>
+          <div id="diabetes-factors-list" style="min-height: 200px;">
+            <div style="text-align: center; color: var(--text-muted); margin-top: 2rem;">
+               <i data-lucide="activity" style="width: 48px; height: 48px; opacity: 0.3; margin-bottom: 1rem;"></i>
+               <p>Waiting for analysis...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE LEFT: Risk Assessment -->
+        <div class="card item-risk" id="risk-diabetes">
+          <div class="card-header">
+            <span class="card-title">Risk Assessment</span>
+            <div class="card-icon" style="background: #f0fdf4; color: #16a34a;"><i data-lucide="shield-check"></i></div>
+          </div>
+          <div class="risk-meter" style="height: 180px; justify-content: flex-end; padding-bottom: 2rem;">
+            <div class="risk-value" id="diabetes-prob" style="font-size: 3.5rem;">0%</div>
+            <div class="risk-label" id="diabetes-risk">No Data</div>
+            <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 2rem; position: relative;">
+              <div id="diabetes-needle" style="position: absolute; width: 14px; height: 14px; background: #1e293b; border-radius: 50%; top: -3px; left: 0%; transform: translateX(-50%); transition: left 1s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE RIGHT: Recommendations -->
+        <div class="card item-recommendations" id="recommendations-diabetes">
+          <div class="card-header">
+            <span class="card-title">Recommendations</span>
+            <div class="card-icon" style="background: #fdf2f8; color: #db2777;"><i data-lucide="lightbulb"></i></div>
+          </div>
+          <ul id="diabetes-recs" style="padding-left: 1.25rem; font-size: 0.875rem; line-height: 1.8; min-height: 150px;">
+             <li style="color: var(--text-muted); list-style: none; margin-left: -1.25rem;">Clinical guidance will appear here after analysis.</li>
+          </ul>
+        </div>
+
+        <!-- BOTTOM: Visualization -->
+        <div class="card item-visualization" id="visualization-diabetes">
+          <div class="card-header">
+            <span class="card-title">Biomarker Visualization & KPIs</span>
+            <div class="card-icon" style="background: #f5f3ff; color: #7c3aed;"><i data-lucide="bar-chart-3"></i></div>
+          </div>
+          
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1.5fr; gap: 2rem; align-items: center;">
+            <div class="chart-container">
+              <canvas id="diabetes-chart"></canvas>
+            </div>
+            <div>
+              <div class="kpi-grid" id="diabetes-kpis">
+                 <!-- KPIs will be injected here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: LIVER PREDICTOR -->
+    <div id="page-liver" class="page-content">
+      <div class="analysis-grid">
+        <!-- TOP LEFT: Biomarkers -->
+        <div class="card compact-form item-biomarkers" id="form-liver">
+          <div class="card-header">
+            <span class="card-title">LFT Biomarkers</span>
+            <div class="card-icon" style="background: #fff1f2; color: #e11d48;"><i data-lucide="heart-pulse"></i></div>
+          </div>
+          
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input type="number" name="Age" class="input-control" value="45">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select name="Gender" class="input-control">
+                <option value="1">Male</option>
+                <option value="0">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Total Bilirubin (mg/dL)</label>
+            <div class="slider-container">
+              <input type="range" name="TotalBili" id="l-tb-slider" min="0.1" max="10" step="0.1" value="0.9">
+              <span class="slider-value" id="l-tb-slider-val">0.9</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Direct Bilirubin (mg/dL)</label>
+            <div class="slider-container">
+              <input type="range" name="DirectBili" id="l-db-slider" min="0" max="5" step="0.1" value="0.2">
+              <span class="slider-value" id="l-db-slider-val">0.2</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ALP (Alk Phos)</label>
+            <input type="number" name="ALP" class="input-control" value="200">
+          </div>
+
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">SGPT / ALT</label>
+              <input type="number" name="SGPT" class="input-control" value="45">
+            </div>
+            <div class="form-group">
+              <label class="form-label">SGOT / AST</label>
+              <input type="number" name="SGOT" class="input-control" value="30">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Total Protein (g/dL)</label>
+            <input type="number" name="TotalProtein" class="input-control" value="6.8" step="0.1">
+          </div>
+
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Albumin</label>
+              <input type="number" name="Albumin" class="input-control" value="3.5" step="0.1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">A/G Ratio</label>
+              <input type="number" name="AGRatio" class="input-control" value="0.9" step="0.1">
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btn-predict-liver" onclick="App.runPrediction('liver')" style="margin-top: 0.5rem;">
+            <i data-lucide="zap"></i> Run Liver Panel
+          </button>
+        </div>
+
+        <!-- TOP RIGHT: Factors Showcase -->
+        <div class="card item-factors" id="factors-liver">
+          <div class="card-header">
+            <span class="card-title">Enzyme Analysis</span>
+            <div class="card-icon" style="background: #fefce8; color: #ca8a04;"><i data-lucide="test-tube-2"></i></div>
+          </div>
+          <div id="liver-factors-list" style="min-height: 200px;">
+            <div style="text-align: center; color: var(--text-muted); margin-top: 2rem;">
+               <i data-lucide="activity" style="width: 48px; height: 48px; opacity: 0.3; margin-bottom: 1rem;"></i>
+               <p>Analysis pending data...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE LEFT: Risk Assessment -->
+        <div class="card item-risk" id="risk-liver">
+          <div class="card-header">
+            <span class="card-title">Diagnostic Result</span>
+            <div class="card-icon" style="background: #f0fdf4; color: #16a34a;"><i data-lucide="clipboard-check"></i></div>
+          </div>
+          <div class="risk-meter" style="min-height: 180px; justify-content: flex-end; padding-bottom: 1rem;">
+            <div class="risk-value" id="liver-prob" style="font-size: 3.5rem;">0%</div>
+            <div class="risk-label" id="liver-risk">Healthy</div>
+            <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 2rem; position: relative;">
+              <div id="liver-needle" style="position: absolute; width: 14px; height: 14px; background: #1e293b; border-radius: 50%; top: -3px; left: 0%; transform: translateX(-50%); transition: left 1s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE RIGHT: Recommendations -->
+        <div class="card item-recommendations" id="recommendations-liver">
+          <div class="card-header">
+            <span class="card-title">Clinical Guidance</span>
+            <div class="card-icon" style="background: #fff1f2; color: #e11d48;"><i data-lucide="stethoscope"></i></div>
+          </div>
+          <ul id="liver-recs" style="padding-left: 1.25rem; font-size: 0.875rem; line-height: 1.8; min-height: 150px;">
+             <li style="color: var(--text-muted); list-style: none; margin-left: -1.25rem;">Medical insights will appear here.</li>
+          </ul>
+        </div>
+
+        <!-- BOTTOM: Visualization -->
+        <div class="card item-visualization" id="visualization-liver">
+          <div class="card-header">
+            <span class="card-title">LFT Profile & KPIs</span>
+            <div class="card-icon" style="background: #fdf2f8; color: #db2777;"><i data-lucide="pie-chart"></i></div>
+          </div>
+          
+          <div class="dashboard-grid" style="grid-template-columns: 1fr 1.5fr; gap: 2rem; align-items: center;">
+            <div class="chart-container">
+              <canvas id="liver-chart"></canvas>
+            </div>
+            <div>
+              <div class="kpi-grid" id="liver-kpis">
+                 <!-- KPIs injected here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+  </main>
+
+  <script src="/static/js/app.js?v=2.1"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
